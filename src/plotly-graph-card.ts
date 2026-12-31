@@ -718,7 +718,6 @@ export class PlotlyGraph extends HTMLElement {
         );
       }
       this.titleEl.innerText = this.parsed_config.title || "";
-      this.titleEl.style.background = (layout.paper_bgcolor as string) ?? "";
       // Plotly is only downloaded once a card is drawn
       let Plotly: typeof import("./plotly").default;
       let plotlyModule: typeof import("./plotly");
@@ -761,6 +760,11 @@ export class PlotlyGraph extends HTMLElement {
           layout,
           config,
         );
+        const rendered = this.contentEl._fullLayout;
+        this.titleEl.style.background = rendered.paper_bgcolor as string;
+        this.titleEl.style.color = this.parsed_config.ha_theme
+          ? ""
+          : (rendered.font?.color as string);
         if (autorangeMainAxis) {
           const update = {
             "yaxis.autorange": true,
