@@ -1,4 +1,5 @@
 import getThemedLayout, {
+  applyUnifiedHoverColors,
   HA_THEME_VARIABLES,
   readThemeColors,
 } from "./themed-layout";
@@ -41,19 +42,59 @@ describe("Home Assistant theme colors", () => {
     expect(first["blue-color"]).toBe("#123456");
   });
 
-  it("applies themed fonts without changing trace colors", () => {
-    const values: Record<string, string> = {
-      "--secondary-text-color": "#eeeeee",
-      "--blue-color": "#123456",
-    };
+  const darkTheme = {
+    ...readThemeColors({ getPropertyValue: () => "" }),
+    "card-background-color": "rgba(28, 39, 52, 0.4)",
+    "secondary-text-color": "#eeeeee",
+    "font-family": "Test Sans",
+    "font-size": "14px",
+    "font-weight": "500",
+  };
+
+  it.each([
+    ["#1c2734", "rgba(28, 39, 52, 0)"],
+    ["rgba(245, 246, 247, 0.4)", "rgba(245, 246, 247, 0)"],
+    ["white", "rgba(255, 255, 255, 0)"],
+  ])("keeps the RGB of %s without painting it twice", (color, expected) => {
     const layout = getThemedLayout({
-      ...readThemeColors({
-        getPropertyValue: (name) => values[name] || "",
-      }),
-      "font-family": "Test Sans",
-      "font-size": "14px",
-      "font-weight": "500",
+      ...darkTheme,
+      "card-background-color": color,
     });
+    expect(layout.paper_bgcolor).toBe(expected);
+    expect(layout.plot_bgcolor).toBe(expected);
+    expect(layout.hoverlabel).toBeUndefined();
+  });
+
+  it.each(["x unified", "y unified"] as const)(
+    "keeps %s readable",
+    (hovermode) => {
+      const layout = { ...getThemedLayout(darkTheme), hovermode };
+      applyUnifiedHoverColors(layout, darkTheme);
+      expect(layout.hoverlabel?.bgcolor).toBe("rgb(28, 39, 52)");
+      const axis = hovermode === "x unified" ? "xaxis" : "yaxis";
+      expect(layout[axis]?.spikecolor).toBe("#eeeeee");
+    },
+  );
+
+  it("preserves explicit and template colors", () => {
+    const layout: Partial<Plotly.Layout> = {
+      hovermode: "y unified",
+      hoverlabel: { bgcolor: "navy" },
+      template: { layout: { yaxis: { spikecolor: "red" } } },
+    };
+    applyUnifiedHoverColors(layout, darkTheme);
+    expect(layout.hoverlabel?.bgcolor).toBe("navy");
+    expect(layout.yaxis).toBeUndefined();
+  });
+
+  it("leaves ordinary hover colors to Plotly", () => {
+    const layout: Partial<Plotly.Layout> = { hovermode: "closest" };
+    applyUnifiedHoverColors(layout, darkTheme);
+    expect(layout).toEqual({ hovermode: "closest" });
+  });
+
+  it("applies themed fonts without changing trace colors", () => {
+    const layout = getThemedLayout(darkTheme);
     expect(layout.font?.color).toBe("#eeeeee");
     expect(layout.font?.family).toBe("Test Sans");
     expect(layout.font?.size).toBe(14);

@@ -9,7 +9,7 @@ import {
   isLiveStatisticsRange,
   StatisticsUpdatePeriod,
 } from "../cache/statistics-refresh";
-import { HATheme } from "./themed-layout";
+import { applyUnifiedHoverColors, HATheme } from "./themed-layout";
 
 import propose from "propose";
 
@@ -154,6 +154,8 @@ class ConfigParser {
     }
     this.cache.retain(this.retainedCacheRanges);
     this.yaml = addPostParsingDefaults(this.yaml as Config);
+    if (this.yaml.ha_theme && this.yaml.layout)
+      applyUnifiedHoverColors(this.yaml.layout, css_vars);
     this.yaml = toPlotlyTimeZone(this.yaml as Config, this.timeZone);
     // Publish one complete snapshot; HA updates can arrive while fetching.
     this.statisticsPeriods = this.nextStatisticsPeriods;
