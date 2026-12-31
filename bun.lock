@@ -10,6 +10,7 @@
         "binary-search-bounds": "^2.0.5",
         "buffer": "^6.0.3",
         "custom-card-helpers": "^1.9.0",
+        "d3-color": "^3.1.0",
         "date-fns": "^4.4.0",
         "deepmerge": "^4.2.2",
         "fourier-transform": "^1.1.2",

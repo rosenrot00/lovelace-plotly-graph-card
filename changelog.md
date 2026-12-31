@@ -1,5 +1,6 @@
 Unreleased
 
+- Themed graphs now use the native Home Assistant card background, including translucent themes. PNG exports are transparent by default.
 - Calendar `integrate` resets now use stable periods in the configured timezone:
   `2d` is anchored to January 1, 1970 instead of today's midnight, `1w` follows
   Home Assistant's first weekday, and `1M` starts on the first of the month

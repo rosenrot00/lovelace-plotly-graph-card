@@ -1353,7 +1353,9 @@ Anything from https://plotly.com/javascript/reference/layout/.
 With `ha_theme` enabled (the default), Plotly's backgrounds are transparent so
 the native Home Assistant card background shows through, including translucent
 themes. Set `layout.paper_bgcolor` or `layout.plot_bgcolor` to override the
-corresponding Plotly background.
+corresponding Plotly background. PNG exports are transparent by default. Set
+`layout.paper_bgcolor` to an opaque color if the exported image needs a solid
+background.
 
 The following theme values are available in `css_vars`:
 
