@@ -890,10 +890,14 @@ try {
       ...card.config,
       ha_theme: true,
       title: "Theme background",
+      layout: {
+        hovermode: "x unified",
+        xaxis: { type: "linear", range: [0, 3] },
+      },
     };
     const firstBackground = "rgba(10, 10, 10, 0.4)";
     const nextBackground = "rgba(245, 245, 245, 0.4)";
-    const transparent = "rgba(0, 0, 0, 0)";
+    const transparent = "rgba(25, 25, 25, 0)";
     const background = (element) => getComputedStyle(element).backgroundColor;
     const render = async (options) => {
       await card.setConfig(options);
@@ -903,6 +907,7 @@ try {
     };
     card.style.setProperty("--ha-card-background", firstBackground);
     card.style.setProperty("--card-background-color", "rgba(25, 25, 25, 0.9)");
+    card.style.setProperty("--secondary-text-color", "#eeeeee");
     await render(config);
     if (
       background(card.cardEl) !== firstBackground ||
@@ -912,14 +917,45 @@ try {
         0
     )
       throw new Error("Plotly obscures the native card background");
+    const plot = card.contentEl;
+    PlotlyTest.default.Fx.hover(plot, { xval: 1 });
+    const box = plot.querySelector(".hoverlayer .legend .bg");
+    const text = plot.querySelector(".hoverlayer .legendtext");
+    if (
+      plot._fullLayout.xaxis.spikecolor !== "#eeeeee" ||
+      !box ||
+      getComputedStyle(box).fill !== "rgb(25, 25, 25)" ||
+      getComputedStyle(box).fillOpacity !== "1" ||
+      !text ||
+      getComputedStyle(text).fill !== "rgb(238, 238, 238)"
+    )
+      throw new Error("Unreadable unified hover on a dark theme");
+    PlotlyTest.default.Fx.unhover(plot);
     card.style.setProperty("--ha-card-background", nextBackground);
     if (background(card.cardEl) !== nextBackground)
       throw new Error("The card background did not follow the theme change");
+    card.style.setProperty("--card-background-color", "#f5f5f5");
+    card.style.setProperty("--secondary-text-color", "gray");
+    await render({ ...config, layout: { hovermode: "closest" } });
+    if (
+      plot._fullLayout.modebar.bgcolor !== "rgba(245, 245, 245, 0.5)" ||
+      plot._fullLayout.plot_bgcolor !== "rgba(245, 245, 245, 0)" ||
+      plot._fullLayout.hoverlabel.bgcolor != null
+    )
+      throw new Error(
+        "Incorrect light theme contrast or ordinary hover colors",
+      );
     await render({
       ...config,
-      layout: { paper_bgcolor: "#112233", plot_bgcolor: "#445566" },
+      layout: {
+        paper_bgcolor: "#112233",
+        plot_bgcolor: "#445566",
+        hovermode: "y unified",
+        hoverlabel: { bgcolor: "#123456" },
+      },
     });
     if (
+      plot._fullLayout.hoverlabel.bgcolor !== "#123456" ||
       background(card.titleEl) !== "rgb(17, 34, 51)" ||
       background(card.contentEl.querySelector(".main-svg")) !==
         "rgb(17, 34, 51)" ||
@@ -927,6 +963,12 @@ try {
         "rgb(68, 85, 102)"
     )
       throw new Error("Explicit Plotly backgrounds were overridden");
+    await render({ ...config, ha_theme: false });
+    if (
+      background(card.titleEl) !== "rgb(255, 255, 255)" ||
+      background(card.titleEl) !== background(plot.querySelector(".main-svg"))
+    )
+      throw new Error("Unthemed card title does not match the plot");
     card.style.removeProperty("--ha-card-background");
     card.style.setProperty("--card-background-color", "white");
   });
